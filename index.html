@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>📧 Portal Chesterton LATAM — Automação de E-mails</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0d1117;
+    --surface: #161b22;
+    --border: #30363d;
+    --accent: #f97316;
+    --accent2: #fb923c;
+    --text: #e6edf3;
+    --text-muted: #7d8590;
+    --success: #3fb950;
+    --warn: #d29922;
+    --radius: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    min-height: 100vh;
+    padding: 32px 20px;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    max-width: 900px;
+    margin: 0 auto 32px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 24px;
+  }
+  .header-logo {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .header h1 {
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .header p {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  /* ── STATS BAR ── */
+  .stats {
+    max-width: 900px;
+    margin: 0 auto 24px;
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .stat {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .stat-val {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .stat-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  /* ── CONTROL BAR ── */
+  .controls {
+    max-width: 900px;
+    margin: 0 auto 28px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 20px;
+    border-radius: var(--radius);
+    border: none;
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    text-decoration: none;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: var(--accent2); transform: translateY(-1px); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--text); }
+  .progress-wrap {
+    flex: 1;
+    min-width: 200px;
+  }
+  .progress-label {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .progress-bar-bg {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+    width: 0%;
+  }
+
+  /* ── TABLE ── */
+  .table-wrap {
+    max-width: 900px;
+    margin: 0 auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  thead {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  th {
+    padding: 12px 16px;
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-muted);
+    text-align: left;
+  }
+  tbody tr {
+    border-bottom: 1px solid var(--border);
+    transition: background 0.1s;
+  }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(249,115,22,0.04); }
+  td {
+    padding: 11px 16px;
+    font-size: 13px;
+    vertical-align: middle;
+  }
+  .td-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+    width: 36px;
+  }
+  .td-name { font-weight: 500; color: var(--text); }
+  .td-email {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+  }
+  .td-status { width: 80px; text-align: center; }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 600;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+  .badge-pending {
+    background: rgba(125,133,144,0.15);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+  .badge-done {
+    background: rgba(63,185,80,0.15);
+    color: var(--success);
+    border: 1px solid rgba(63,185,80,0.3);
+  }
+  .td-action { width: 110px; }
+  .btn-open {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-muted);
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .btn-open:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: rgba(249,115,22,0.07);
+  }
+  .btn-open.done {
+    border-color: rgba(63,185,80,0.4);
+    color: var(--success);
+    background: rgba(63,185,80,0.07);
+  }
+
+  /* ── FOOTER ── */
+  .footer {
+    max-width: 900px;
+    margin: 24px auto 0;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 11px;
+    color: var(--text-muted);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .footer span { font-family: 'IBM Plex Mono', monospace; }
+
+  /* ── NOTIFICATION ── */
+  #notif {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--surface);
+    border: 1px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 12px 18px;
+    font-size: 13px;
+    color: var(--text);
+    display: none;
+    gap: 8px;
+    align-items: center;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    max-width: 320px;
+    z-index: 100;
+  }
+  #notif.show { display: flex; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-logo">⚡ Chesterton Brasil — IVA Experience</div>
+  <h1>📧 Portal LATAM — Automação de E-mails de Acesso</h1>
+  <p>Clique em <strong>Abrir</strong> em cada linha para abrir o e-mail pré-preenchido no Outlook Web. Revise e salve como Rascunho ou Envie diretamente.</p>
+</div>
+
+<div class="stats">
+  <div class="stat">
+    <div class="stat-val">32</div>
+    <div class="stat-label">Total de E-mails</div>
+  </div>
+  <div class="stat">
+    <div class="stat-val" id="cnt-done">0</div>
+    <div class="stat-label">Abertos</div>
+  </div>
+  <div class="stat">
+    <div class="stat-val" id="cnt-pending">32</div>
+    <div class="stat-label">Pendentes</div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="btn btn-primary" onclick="openAll()">⚡ Abrir Todos (32)</button>
+  <button class="btn btn-ghost" onclick="resetAll()">↺ Resetar Status</button>
+  <div class="progress-wrap">
+    <div class="progress-label" id="prog-label">0 / 32 abertos</div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="prog-bar"></div>
+    </div>
+  </div>
+</div>
+
+<div class="table-wrap">
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Nome</th>
+        <th>E-mail (Destinatário)</th>
+        <th>Status</th>
+        <th>Ação</th>
+      </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</div>
+
+<div class="footer">
+  <span>Portal Gestão de Confiabilidad (instrución de acceso)</span>
+  &nbsp;·&nbsp; Chesterton Brasil · 2026
+</div>
+
+<div id="notif">
+  <span>✅</span>
+  <span id="notif-text">E-mail aberto no Outlook!</span>
+</div>
+
+<script>
+const SUBJECT = "Portal Gestão de confiabilidad (instrución de acceso)";
+
+const emails = [
+  {n:"Italo Iva", e:"Italo.Alves@chesterton.com", fn:"Italo"},
+  {n:"Luiz Fillipe", e:"Luiz.Marques@chesterton.com", fn:"Luiz"},
+  {n:"Ribamar Montemurro", e:"ribamar.montemurro@chesterton.com", fn:"Ribamar"},
+  {n:"Marcelo Chagas", e:"Marcelo.Chagas@chesterton.com", fn:"Marcelo"},
+  {n:"Euzebio Cerino", e:"EuzebioCerinoDa.Silva@chesterton.com", fn:"Euzebio"},
+  {n:"Andre Luis", e:"Andre.DeMelo@chesterton.com", fn:"Andre"},
+  {n:"Guilherme Mendes", e:"Guilherme.Mendes@chesterton.com", fn:"Guilherme"},
+  {n:"Cristian Herrera", e:"Cristian.Herrera@chesterton.com", fn:"Cristian"},
+  {n:"Eduardo Castro", e:"Eduardo.Castro@chesterton.com", fn:"Eduardo"},
+  {n:"Daniel Juarez", e:"Daniel.Juarez@chesterton.com", fn:"Daniel"},
+  {n:"Simone Queiroga", e:"Simone.Queiroga@chesterton.com", fn:"Simone"},
+  {n:"Sharon Martinez", e:"Sharon.Martinez@chesterton.com", fn:"Sharon"},
+  {n:"Raul Bernales", e:"Raul.Bernales@chesterton.com", fn:"Raul"},
+  {n:"Leonardo Almarza", e:"Leonardo.Almarza@chesterton.com", fn:"Leonardo"},
+  {n:"Rene Rojas", e:"Rene.RojasMunoz@chesterton.com", fn:"Rene"},
+  {n:"Carlos Montero", e:"Carlos.Montero@chesterton.com", fn:"Carlos"},
+  {n:"Lucas Franca", e:"Lucas.Franca@chesterton.com", fn:"Lucas"},
+  {n:"Fabricio Nardi", e:"Fabricio.Nardi@chesterton.com", fn:"Fabricio"},
+  {n:"Hugo Fuentes", e:"Hugo.Fuentes@chesterton.com", fn:"Hugo"},
+  {n:"Alvaro Espinoza", e:"Alvaro.Espinoza@chesterton.com", fn:"Alvaro"},
+  {n:"Eduardo Baptista", e:"Eduardo.Baptista@chesterton.com", fn:"Eduardo"},
+  {n:"Eder Bianchetti", e:"Eder.Bianchetti@chesterton.com", fn:"Eder"},
+  {n:"Carlos Castro", e:"Carlos.Castro@chesterton.com", fn:"Carlos"},
+  {n:"Elizabeth Gonzalez", e:"Elizabeth.Gonzalez@chesterton.com", fn:"Elizabeth"},
+  {n:"Fidel Garcia", e:"Fidel.Garcia@chesterton.com", fn:"Fidel"},
+  {n:"Carlos Castro Ortega", e:"Carlos.CastroOrtega@chesterton.com", fn:"Carlos"},
+  {n:"Mauricio Torres", e:"Mauricio.Torres@chesterton.com", fn:"Mauricio"},
+  {n:"Victor Zuniga", e:"Victor.Zuniga@chesterton.com", fn:"Victor"},
+  {n:"Jose Alexi Diaz", e:"JoseAlexi.Diaz@chesterton.com", fn:"Jose"},
+  {n:"Zyanya Zamarripa", e:"Zyanya.Zamarripa@chesterton.com", fn:"Zyanya"},
+  {n:"Billy Peralta", e:"Billy.PeraltaGonzalez@chesterton.com", fn:"Billy"},
+  {n:"Eric Larios", e:"Eric.Larios@chesterton.com", fn:"Eric"},
+];
+
+// Full bodies from Excel
+const bodies = [
+  `Estimado/a Italo,\n\nEspero que se encuentre muy bien. Me complace informarle que el Portal de Contratos y Confiabilidad ya se encuentra activo y disponible como una herramienta estratégica de apoyo para el desarrollo de nuevos negocios, la integración de información y el fortalecimiento de las iniciativas de Reliability, Service Contracts e IIoT Technology Integration.\n\nEste acceso es individual y fue habilitado para un grupo selecto de usuarios que forman parte de la estrategia inicial y participan en las reuniones "Reliability / Service Contracts and IIoT Technology Integration". El comunicado oficial para todo el equipo Chesterton será alineado en una próxima etapa con el equipo de Marketing LATAM. En este primer momento, el objetivo es que podamos adaptarnos estratégicamente al portal, alinear procesos, resolver dudas y construir una base muy sólida antes del lanzamiento amplio.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nSEGURIDAD: ACCESO EN 3 ETAPAS\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nEl portal opera bajo un sistema de seguridad de 3 etapas, diseñado para garantizar la protección de los datos y asegurar que únicamente los usuarios autorizados tengan acceso a la información de contratos e indicadores sensibles:\n\n  Etapa 1 — Dominio oficial\n  Acceda al portal a través del enlace seguro:\n  https://contracts.reliabilitylatam.com/\n\n  Etapa 2 — Credenciales individuales\n  Utilice exclusivamente el usuario y la contraseña asignados a usted:\n\n  • Usuario / Login : Italo.Alves@chesterton.com\n  • Contraseña      : Italo0102\n\n  Etapa 3 — Validación y configuración inicial\n  Siga las instrucciones del documento PDF adjunto a este correo para completar la validación inicial y configurar su acceso de forma segura.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nMATERIAL DE APOYO\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nPara facilitar este primer momento de uso, compartimos también un video explicativo:\nhttps://pub-f09a6efdf5784a36875db819190ede69.r2.dev/Instru.mp4\n\nEl portal cuenta con una interfaz intuitiva e instructiva, disponible en tres idiomas: portugués, español e inglés.\n\nPor favor, no comparta sus credenciales con otros usuarios. Este acceso es personal y forma parte del proceso inicial de adaptación y validación estratégica del portal.\n\nQuedo completamente a su disposición para cualquier duda durante el primer acceso o en el proceso de configuración.\n\nSaludos cordiales,`,
+  `Estimado/a Luiz,\n\nEspero que se encuentre muy bien. Me complace informarle que el Portal de Contratos y Confiabilidad ya se encuentra activo y disponible como una herramienta estratégica de apoyo para el desarrollo de nuevos negocios, la integración de información y el fortalecimiento de las iniciativas de Reliability, Service Contracts e IIoT Technology Integration.\n\nEste acceso es individual y fue habilitado para un grupo selecto de usuarios que forman parte de la estrategia inicial y participan en las reuniones "Reliability / Service Contracts and IIoT Technology Integration". El comunicado oficial para todo el equipo Chesterton será alineado en una próxima etapa con el equipo de Marketing LATAM. En este primer momento, el objetivo es que podamos adaptarnos estratégicamente al portal, alinear procesos, resolver dudas y construir una base muy sólida antes del lanzamiento amplio.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nSEGURIDAD: ACCESO EN 3 ETAPAS\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nEl portal opera bajo un sistema de seguridad de 3 etapas, diseñado para garantizar la protección de los datos y asegurar que únicamente los usuarios autorizados tengan acceso a la información de contratos e indicadores sensibles:\n\n  Etapa 1 — Dominio oficial\n  Acceda al portal a través del enlace seguro:\n  https://contracts.reliabilitylatam.com/\n\n  Etapa 2 — Credenciales individuales\n  Utilice exclusivamente el usuario y la contraseña asignados a usted:\n\n  • Usuario / Login : Luiz.Marques@chesterton.com\n  • Contraseña      : Luiz0102\n\n  Etapa 3 — Validación y configuración inicial\n  Siga las instrucciones del documento PDF adjunto a este correo para completar la validación inicial y configurar su acceso de forma segura.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nMATERIAL DE APOYO\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nPara facilitar este primer momento de uso, compartimos también un video explicativo:\nhttps://pub-f09a6efdf5784a36875db819190ede69.r2.dev/Instru.mp4\n\nEl portal cuenta con una interfaz intuitiva e instructiva, disponible en tres idiomas: portugués, español e inglés.\n\nPor favor, no comparta sus credenciales con otros usuarios. Este acceso es personal y forma parte del proceso inicial de adaptación y validación estratégica del portal.\n\nQuedo completamente a su disposición para cualquier duda durante el primer acceso o en el proceso de configuración.\n\nSaludos cordiales,`,
+  `Estimado/a Ribamar,\n\nEspero que se encuentre muy bien. Me complace informarle que el Portal de Contratos y Confiabilidad ya se encuentra activo y disponible como una herramienta estratégica de apoyo para el desarrollo de nuevos negocios, la integración de información y el fortalecimiento de las iniciativas de Reliability, Service Contracts e IIoT Technology Integration.\n\nEste acceso es individual y fue habilitado para un grupo selecto de usuarios que forman parte de la estrategia inicial y participan en las reuniones "Reliability / Service Contracts and IIoT Technology Integration". El comunicado oficial para todo el equipo Chesterton será alineado en una próxima etapa con el equipo de Marketing LATAM. En este primer momento, el objetivo es que podamos adaptarnos estratégicamente al portal, alinear procesos, resolver dudas y construir una base muy sólida antes del lanzamiento amplio.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nSEGURIDAD: ACCESO EN 3 ETAPAS\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nEl portal opera bajo un sistema de seguridad de 3 etapas, diseñado para garantizar la protección de los datos y asegurar que únicamente los usuarios autorizados tengan acceso a la información de contratos e indicadores sensibles:\n\n  Etapa 1 — Dominio oficial\n  Acceda al portal a través del enlace seguro:\n  https://contracts.reliabilitylatam.com/\n\n  Etapa 2 — Credenciales individuales\n  Utilice exclusivamente el usuario y la contraseña asignados a usted:\n\n  • Usuario / Login : ribamar.montemurro@chesterton.com\n  • Contraseña      : Ribamar0102\n\n  Etapa 3 — Validación y configuración inicial\n  Siga las instrucciones del documento PDF adjunto a este correo para completar la validación inicial y configurar su acceso de forma segura.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nMATERIAL DE APOYO\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nPara facilitar este primer momento de uso, compartimos también un video explicativo:\nhttps://pub-f09a6efdf5784a36875db819190ede69.r2.dev/Instru.mp4\n\nEl portal cuenta con una interfaz intuitiva e instructiva, disponible en tres idiomas: portugués, español e inglés.\n\nPor favor, no comparta sus credenciales con otros usuarios. Este acceso es personal y forma parte del proceso inicial de adaptación y validación estratégica del portal.\n\nQuedo completamente a su disposición para cualquier duda durante el primer acceso o en el proceso de configuración.\n\nSaludos cordiales,`,
+  `Estimado/a Marcelo,\n\nEspero que se encuentre muy bien. Me complace informarle que el Portal de Contratos y Confiabilidad ya se encuentra activo y disponible como una herramienta estratégica de apoyo para el desarrollo de nuevos negocios, la integración de información y el fortalecimiento de las iniciativas de Reliability, Service Contracts e IIoT Technology Integration.\n\nEste acceso es individual y fue habilitado para un grupo selecto de usuarios que forman parte de la estrategia inicial y participan en las reuniones "Reliability / Service Contracts and IIoT Technology Integration". El comunicado oficial para todo el equipo Chesterton será alineado en una próxima etapa con el equipo de Marketing LATAM. En este primer momento, el objetivo es que podamos adaptarnos estratégicamente al portal, alinear procesos, resolver dudas y construir una base muy sólida antes del lanzamiento amplio.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nSEGURIDAD: ACCESO EN 3 ETAPAS\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nEl portal opera bajo un sistema de seguridad de 3 etapas, diseñado para garantizar la protección de los datos y asegurar que únicamente los usuarios autorizados tengan acceso a la información de contratos e indicadores sensibles:\n\n  Etapa 1 — Dominio oficial\n  Acceda al portal a través del enlace seguro:\n  https://contracts.reliabilitylatam.com/\n\n  Etapa 2 — Credenciales individuales\n  Utilice exclusivamente el usuario y la contraseña asignados a usted:\n\n  • Usuario / Login : Marcelo.Chagas@chesterton.com\n  • Contraseña      : Marcelo0102\n\n  Etapa 3 — Validación y configuración inicial\n  Siga las instrucciones del documento PDF adjunto a este correo para completar la validación inicial y configurar su acceso de forma segura.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nMATERIAL DE APOYO\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nPara facilitar este primer momento de uso, compartimos también un video explicativo:\nhttps://pub-f09a6efdf5784a36875db819190ede69.r2.dev/Instru.mp4\n\nEl portal cuenta con una interfaz intuitiva e instructiva, disponible en tres idiomas: portugués, español e inglés.\n\nPor favor, no comparta sus credenciales con otros usuarios. Este acceso es personal y forma parte del proceso inicial de adaptación y validación estratégica del portal.\n\nQuedo completamente a su disposición para cualquier duda durante el primer acceso o en el proceso de configuración.\n\nSaludos cordiales,`,
+  `Estimado/a Euzebio,\n\nEspero que se encuentre muy bien. Me complace informarle que el Portal de Contratos y Confiabilidad ya se encuentra activo y disponible como una herramienta estratégica de apoyo para el desarrollo de nuevos negocios, la integración de información y el fortalecimiento de las iniciativas de Reliability, Service Contracts e IIoT Technology Integration.\n\nEste acceso es individual y fue habilitado para un grupo selecto de usuarios que forman parte de la estrategia inicial y participan en las reuniones "Reliability / Service Contracts and IIoT Technology Integration". El comunicado oficial para todo el equipo Chesterton será alineado en una próxima etapa con el equipo de Marketing LATAM. En este primer momento, el objetivo es que podamos adaptarnos estratégicamente al portal, alinear procesos, resolver dudas y construir una base muy sólida antes del lanzamiento amplio.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nSEGURIDAD: ACCESO EN 3 ETAPAS\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nEl portal opera bajo un sistema de seguridad de 3 etapas, diseñado para garantizar la protección de los datos y asegurar que únicamente los usuarios autorizados tengan acceso a la información de contratos e indicadores sensibles:\n\n  Etapa 1 — Dominio oficial\n  Acceda al portal a través del enlace seguro:\n  https://contracts.reliabilitylatam.com/\n\n  Etapa 2 — Credenciales individuales\n  Utilice exclusivamente el usuario y la contraseña asignados a usted:\n\n  • Usuario / Login : EuzebioCerinoDa.Silva@chesterton.com\n  • Contraseña      : Euzebio0102\n\n  Etapa 3 — Validación y configuración inicial\n  Siga las instrucciones del documento PDF adjunto a este correo para completar la validación inicial y configurar su acceso de forma segura.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nMATERIAL DE APOYO\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nPara facilitar este primer momento de uso, compartimos también un video explicativo:\nhttps://pub-f09a6efdf5784a36875db819190ede69.r2.dev/Instru.mp4\n\nEl portal cuenta con una interfaz intuitiva e instructiva, disponible en tres idiomas: portugués, español e inglés.\n\nPor favor, no comparta sus credenciales con otros usuarios. Este acceso es personal y forma parte del proceso inicial de adaptación y validación estratégica del portal.\n\nQuedo completamente a su disposición para cualquier duda durante el primer acceso o en el proceso de configuración.\n\nSaludos cordiales,`,
+  `Estimado/a Andre,\n\nEspero que se encuentre muy bien. Me complace informarle que el Portal de Contratos y Confiabilidad ya se encuentra activo y disponible como una herramienta estratégica de apoyo para el desarrollo de nuevos negocios, la integración de información y el fortalecimiento de las iniciativas de Reliability, Service Contracts e IIoT Technology Integration.\n\nEste acceso es individual y fue habilitado para un grupo selecto de usuarios que forman parte de la estrategia inicial y participan en las reuniones "Reliability / Service Contracts and IIoT Technology Integration". El comunicado oficial para todo el equipo Chesterton será alineado en una próxima etapa con el equipo de Marketing LATAM. En este primer momento, el objetivo es que podamos adaptarnos estratégicamente al portal, alinear procesos, resolver dudas y construir una base muy sólida antes del lanzamiento amplio.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nSEGURIDAD: ACCESO EN 3 ETAPAS\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nEl portal opera bajo un sistema de seguridad de 3 etapas, diseñado para garantizar la protección de los datos y asegurar que únicamente los usuarios autorizados tengan acceso a la información de contratos e indicadores sensibles:\n\n  Etapa 1 — Dominio oficial\n  Acceda al portal a través del enlace seguro:\n  https://contracts.reliabilitylatam.com/\n\n  Etapa 2 — Credenciales individuales\n  Utilice exclusivamente el usuario y la contraseña asignados a usted:\n\n  • Usuario / Login : Andre.DeMelo@chesterton.com\n  • Contraseña      : Andre0102\n\n  Etapa 3 — Validación y configuración inicial\n  Siga las instrucciones del documento PDF adjunto a este correo para completar la validación inicial y configurar su acceso de forma segura.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nMATERIAL DE APOYO\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nPara facilitar este primer momento de uso, compartimos también un video explicativo:\nhttps://pub-f09a6efdf5784a36875db819190ede69.r2.dev/Instru.mp4\n\nEl portal cuenta con una interfaz intuitiva e instructiva, disponible en tres idiomas: portugués, español e inglés.\n\nPor favor, no comparta sus credenciales con otros usuarios. Este acceso es personal y forma parte del proceso inicial de adaptación y validación estratégica del portal.\n\nQuedo completamente a su disposición para cualquier duda durante el primer acceso o en el proceso de configuración.\n\nSaludos cordiales,`,
+  `Estimado/a Guilherme,\n\nEspero que se encuentre muy bien. Me complace informarle que el Portal de Contratos y Confiabilidad ya se encuentra activo y disponible como una herramienta estratégica de apoyo para el desarrollo de nuevos negocios, la integración de información y el fortalecimiento de las iniciativas de Reliability, Service Contracts e IIoT Technology Integration.\n\nEste acceso es individual y fue habilitado para un grupo selecto de usuarios que forman parte de la estrategia inicial y participan en las reuniones "Reliability / Service Contracts and IIoT Technology Integration". El comunicado oficial para todo el equipo Chesterton será alineado en una próxima etapa con el equipo de Marketing LATAM. En este primer momento, el objetivo es que podamos adaptarnos estratégicamente al portal, alinear procesos, resolver dudas y construir una base muy sólida antes del lanzamiento amplio.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nSEGURIDAD: ACCESO EN 3 ETAPAS\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nEl portal opera bajo un sistema de seguridad de 3 etapas, diseñado para garantizar la protección de los datos y asegurar que únicamente los usuarios autorizados tengan acceso a la información de contratos e indicadores sensibles:\n\n  Etapa 1 — Dominio oficial\n  Acceda al portal a través del enlace seguro:\n  https://contracts.reliabilitylatam.com/\n\n  Etapa 2 — Credenciales individuales\n  Utilice exclusivamente el usuario y la contraseña asignados a usted:\n\n  • Usuario / Login : Guilherme.Mendes@chesterton.com\n  • Contraseña      : Guilherme0102\n\n  Etapa 3 — Validación y configuración inicial\n  Siga las instrucciones del documento PDF adjunto a este correo para completar la validación inicial y configurar su acceso de forma segura.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nMATERIAL DE APOYO\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nPara facilitar este primer momento de uso, compartimos también un video explicativo:\nhttps://pub-f09a6efdf5784a36875db819190ede69.r2.dev/Instru.mp4\n\nEl portal cuenta con una interfaz intuitiva e instructiva, disponible en tres idiomas: portugués, español e inglés.\n\nPor favor, no comparta sus credenciales con otros usuarios. Este acceso es personal y forma parte del proceso inicial de adaptación y validación estratégica del portal.\n\nQuedo completamente a su disposición para cualquier duda durante el primer acceso o en el proceso de configuración.\n\nSaludos cordiales,`,
+  `Estimado/a Cristian,\n\nEspero que se encuentre muy bien. Me complace informarle que el Portal de Contratos y Confiabilidad ya se encuentra activo y disponible como una herramienta estratégica de apoyo para el desarrollo de nuevos negocios, la integración de información y el fortalecimiento de las iniciativas de Reliability, Service Contracts e IIoT Technology Integration.\n\nEste acceso es individual y fue habilitado para un grupo selecto de usuarios que forman parte de la estrategia inicial y participan en las reuniones "Reliability / Service Contracts and IIoT Technology Integration". El comunicado oficial para todo el equipo Chesterton será alineado en una próxima etapa con el equipo de Marketing LATAM. En este primer momento, el objetivo es que podamos adaptarnos estratégicamente al portal, alinear procesos, resolver dudas y construir una base muy sólida antes del lanzamiento amplio.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nSEGURIDAD: ACCESO EN 3 ETAPAS\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nEl portal opera bajo un sistema de seguridad de 3 etapas, diseñado para garantizar la protección de los datos y asegurar que únicamente los usuarios autorizados tengan acceso a la información de contratos e indicadores sensibles:\n\n  Etapa 1 — Dominio oficial\n  Acceda al portal a través del enlace seguro:\n  https://contracts.reliabilitylatam.com/\n\n  Etapa 2 — Credenciales individuales\n  Utilice exclusivamente el usuario y la contraseña asignados a usted:\n\n  • Usuario / Login : Cristian.Herrera@chesterton.com\n  • Contraseña      : Cristian0102\n\n  Etapa 3 — Validación y configuración inicial\n  Siga las instrucciones del documento PDF adjunto a este correo para completar la validación inicial y configurar su acceso de forma segura.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nMATERIAL DE APOYO\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nPara facilitar este primer momento de uso, compartimos también un video explicativo:\nhttps://pub-f09a6efdf5784a36875db819190ede69.r2.dev/Instru.mp4\n\nEl portal cuenta con una interfaz intuitiva e instructiva, disponible en tres idiomas: portugués, español e inglés.\n\nPor favor, no comparta sus credenciales con otros usuarios. Este acceso es personal y forma parte del proceso inicial de adaptación y validación estratégica del portal.\n\nQuedo completamente a su disposición para cualquier duda durante el primer acceso o en el proceso de configuración.\n\nSaludos cordiales,`,
+  `Estimado/a Eduardo,\n\nEspero que se encuentre muy bien. Me complace informarle que el Portal de Contratos y Confiabilidad ya se encuentra activo y disponible como una herramienta estratégica de apoyo para el desarrollo de nuevos negocios, la integración de información y el fortalecimiento de las iniciativas de Reliability, Service Contracts e IIoT Technology Integration.\n\nEste acceso es individual y fue habilitado para un grupo selecto de usuarios que forman parte de la estrategia inicial y participan en las reuniones "Reliability / Service Contracts and IIoT Technology Integration". El comunicado oficial para todo el equipo Chesterton será alineado en una próxima etapa con el equipo de Marketing LATAM. En este primer momento, el objetivo es que podamos adaptarnos estratégicamente al portal, alinear procesos, resolver dudas y construir una base muy sólida antes del lanzamiento amplio.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nSEGURIDAD: ACCESO EN 3 ETAPAS\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nEl portal opera bajo un sistema de seguridad de 3 etapas, diseñado para garantizar la protección de los datos y asegurar que únicamente los usuarios autorizados tengan acceso a la información de contratos e indicadores sensibles:\n\n  Etapa 1 — Dominio oficial\n  Acceda al portal a través del enlace seguro:\n  https://contracts.reliabilitylatam.com/\n\n  Etapa 2 — Credenciales individuales\n  Utilice exclusivamente el usuario y la contraseña asignados a usted:\n\n  • Usuario / Login : Eduardo.Castro@chesterton.com\n  • Contraseña      : Eduardo0102\n\n  Etapa 3 — Validación y configuración inicial\n  Siga las instrucciones del documento PDF adjunto a este correo para completar la validación inicial y configurar su acceso de forma segura.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nMATERIAL DE APOYO\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nPara facilitar este primer momento de uso, compartimos también un video explicativo:\nhttps://pub-f09a6efdf5784a36875db819190ede69.r2.dev/Instru.mp4\n\nEl portal cuenta con una interfaz intuitiva e instructiva, disponible en tres idiomas: portugués, español e inglés.\n\nPor favor, no comparta sus credenciales con otros usuarios. Este acceso es personal y forma parte del proceso inicial de adaptación y validación estratégica del portal.\n\nQuedo completamente a su disposición para cualquier duda durante el primer acceso o en el proceso de configuración.\n\nSaludos cordiales,`,
+  `Estimado/a Daniel,\n\nEspero que se encuentre muy bien. Me complace informarle que el Portal de Contratos y Confiabilidad ya se encuentra activo y disponible como una herramienta estratégica de apoyo para el desarrollo de nuevos negocios, la integración de información y el fortalecimiento de las iniciativas de Reliability, Service Contracts e IIoT Technology Integration.\n\nEste acceso es individual y fue habilitado para un grupo selecto de usuarios que forman parte de la estrategia inicial y participan en las reuniones "Reliability / Service Contracts and IIoT Technology Integration". El comunicado oficial para todo el equipo Chesterton será alineado en una próxima etapa con el equipo de Marketing LATAM. En este primer momento, el objetivo es que podamos adaptarnos estratégicamente al portal, alinear procesos, resolver dudas y construir una base muy sólida antes del lanzamiento amplio.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nSEGURIDAD: ACCESO EN 3 ETAPAS\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nEl portal opera bajo un sistema de seguridad de 3 etapas, diseñado para garantizar la protección de los datos y asegurar que únicamente los usuarios autorizados tengan acceso a la información de contratos e indicadores sensibles:\n\n  Etapa 1 — Dominio oficial\n  Acceda al portal a través del enlace seguro:\n  https://contracts.reliabilitylatam.com/\n\n  Etapa 2 — Credenciales individuales\n  Utilice exclusivamente el usuario y la contraseña asignados a usted:\n\n  • Usuario / Login : Daniel.Juarez@chesterton.com\n  • Contraseña      : Daniel0102\n\n  Etapa 3 — Validación y configuración inicial\n  Siga las instrucciones del documento PDF adjunto a este correo para completar la validación inicial y configurar su acceso de forma segura.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nMATERIAL DE APOYO\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nPara facilitar este primer momento de uso, compartimos también un video explicativo:\nhttps://pub-f09a6efdf5784a36875db819190ede69.r2.dev/Instru.mp4\n\nEl portal cuenta con una interfaz intuitiva e instructiva, disponible en tres idiomas: portugués, español e inglés.\n\nPor favor, no comparta sus credenciales con otros usuarios. Este acceso es personal y forma parte del proceso inicial de adaptación y validación estratégica del portal.\n\nQuedo completamente a su disposición para cualquier duda durante el primer acceso o en el proceso de configuración.\n\nSaludos cordiales,`,
+  `Estimado/a Simone,\n\nEspero que se encuentre muy bien. Me complace informarle que el Portal de Contratos y Confiabilidad ya se encuentra activo y disponible como una herramienta estratégica de apoyo para el desarrollo de nuevos negocios, la integración de información y el fortalecimiento de las iniciativas de Reliability, Service Contracts e IIoT Technology Integration.\n\nEste acceso es individual y fue habilitado para un grupo selecto de usuarios que forman parte de la estrategia inicial y participan en las reuniones "Reliability / Service Contracts and IIoT Technology Integration". El comunicado oficial para todo el equipo Chesterton será alineado en una próxima etapa con el equipo de Marketing LATAM. En este primer momento, el objetivo es que podamos adaptarnos estratégicamente al portal, alinear procesos, resolver dudas y construir una base muy sólida antes del lanzamiento amplio.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nSEGURIDAD: ACCESO EN 3 ETAPAS\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nEl portal opera bajo un sistema de seguridad de 3 etapas, diseñado para garantizar la protección de los datos y asegurar que únicamente los usuarios autorizados tengan acceso a la información de contratos e indicadores sensibles:\n\n  Etapa 1 — Dominio oficial\n  Acceda al portal a través del enlace seguro:\n  https://contracts.reliabilitylatam.com/\n\n  Etapa 2 — Credenciales individuales\n  Utilice exclusivamente el usuario y la contraseña asignados a usted:\n\n  • Usuario / Login : Simone.Queiroga@chesterton.com\n  • Contraseña      : Simone0102\n\n  Etapa 3 — Validación y configuración inicial\n  Siga las instrucciones del documento PDF adjunto a este correo para completar la validación inicial y configurar su acceso de forma segura.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nMATERIAL DE APOYO\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nPara facilitar este primer momento de uso, compartimos también un video explicativo:\nhttps://pub-f09a6efdf5784a36875db819190ede69.r2.dev/Instru.mp4\n\nEl portal cuenta con una interfaz intuitiva e instructiva, disponible en tres idiomas: portugués, español e inglés.\n\nPor favor, no comparta sus credenciales con otros usuarios. Este acceso es personal y forma parte del proceso inicial de adaptación y validación estratégica del portal.\n\nQuedo completamente a su disposición para cualquier duda durante el primer acceso o en el proceso de configuración.\n\nSaludos cordiales,`,
+  `Estimado/a Sharon,\n\nEspero que se encuentre muy bien. Me complace informarle que el Portal de Contratos y Confiabilidad ya se encuentra activo y disponible como una herramienta estratégica de apoyo para el desarrollo de nuevos negocios, la integración de información y el fortalecimiento de las iniciativas de Reliability, Service Contracts e IIoT Technology Integration.\n\nEste acceso es individual y fue habilitado para un grupo selecto de usuarios que forman parte de la estrategia inicial y participan en las reuniones "Reliability / Service Contracts and IIoT Technology Integration". El comunicado oficial para todo el equipo Chesterton será alineado en una próxima etapa con el equipo de Marketing LATAM. En este primer momento, el objetivo es que podamos adaptarnos estratégicamente al portal, alinear procesos, resolver dudas y construir una base muy sólida antes del lanzamiento amplio.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nSEGURIDAD: ACCESO EN 3 ETAPAS\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nEl portal opera bajo un sistema de seguridad de 3 etapas, diseñado para garantizar la protección de los datos y asegurar que únicamente los usuarios autorizados tengan acceso a la información de contratos e indicadores sensibles:\n\n  Etapa 1 — Dominio oficial\n  Acceda al portal a través del enlace seguro:\n  https://contracts.reliabilitylatam.com/\n\n  Etapa 2 — Credenciales individuales\n  Utilice exclusivamente el usuario y la contraseña asignados a usted:\n\n  • Usuario / Login : Sharon.Martinez@chesterton.com\n  • Contraseña      : Sharon0102\n\n  Etapa 3 — Validación y configuración inicial\n  Siga las instrucciones del documento PDF adjunto a este correo para completar la validación inicial y configurar su acceso de forma segura.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nMATERIAL DE APOYO\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nPara facilitar este primer momento de uso, compartimos también un video explicativo:\nhttps://pub-f09a6efdf5784a36875db819190ede69.r2.dev/Instru.mp4\n\nEl portal cuenta con una interfaz intuitiva e instructiva, disponible en tres idiomas: portugués, español e inglés.\n\nPor favor, no comparta sus credenciales con otros usuarios. Este acceso es personal y forma parte del proceso inicial de adaptación y validación estratégica del portal.\n\nQuedo completamente a su disposición para cualquier duda durante el primer acceso o en el proceso de configuración.\n\nSaludos cordiales,`,
+  `Estimado/a Raul,\n\nEspero que se encuentre muy bien. Me complace informarle que el Portal de Contratos y Confiabilidad ya se encuentra activo y disponible como una herramienta estratégica de apoyo para el desarrollo de nuevos negocios, la integración de información y el fortalecimiento de las iniciativas de Reliability, Service Contracts e IIoT Technology Integration.\n\nEste acceso es individual y fue habilitado para un grupo selecto de usuarios que forman parte de la estrategia inicial y participan en las reuniones "Reliability / Service Contracts and IIoT Technology Integration". El comunicado oficial para todo el equipo Chesterton será alineado en una próxima etapa con el equipo de Marketing LATAM. En este primer momento, el objetivo es que podamos adaptarnos estratégicamente al portal, alinear procesos, resolver dudas y construir una base muy sólida antes del lanzamiento amplio.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nSEGURIDAD: ACCESO EN 3 ETAPAS\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nEl portal opera bajo un sistema de seguridad de 3 etapas, diseñado para garantizar la protección de los datos y asegurar que únicamente los usuarios autorizados tengan acceso a la información de contratos e indicadores sensibles:\n\n  Etapa 1 — Dominio oficial\n  Acceda al portal a través del enlace seguro:\n  https://contracts.reliabilitylatam.com/\n\n  Etapa 2 — Credenciales individuales\n  Utilice exclusivamente el usuario y la contraseña asignados a usted:\n\n  • Usuario / Login : Raul.Bernales@chesterton.com\n  • Contraseña      : Raul01024\n\n  Etapa 3 — Validación y configuración inicial\n  Siga las instrucciones del documento PDF adjunto a este correo para completar la validación inicial y configurar su acceso de forma segura.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nMATERIAL DE APOYO\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nPara facilitar este primer momento de uso, compartimos también un video explicativo:\nhttps://pub-f09a6efdf5784a36875db819190ede69.r2.dev/Instru.mp4\n\nEl portal cuenta con una interfaz intuitiva e instructiva, disponible en tres idiomas: portugués, español e inglés.\n\nPor favor, no comparta sus credenciales con otros usuarios. Este acceso es personal y forma parte del proceso inicial de adaptación y validación estratégica del portal.\n\nQuedo completamente a su disposición para cualquier duda durante el primer acceso o en el proceso de configuración.\n\nSaludos cordiales,`,
+  `Estimado/a Leonardo,\n\nEspero que se encuentre muy bien. Me complace informarle que el Portal de Contratos y Confiabilidad ya se encuentra activo y disponible como una herramienta estratégica de apoyo para el desarrollo de nuevos negocios, la integración de información y el fortalecimiento de las iniciativas de Reliability, Service Contracts e IIoT Technology Integration.\n\nEste acceso es individual y fue habilitado para un grupo selecto de usuarios que forman parte de la estrategia inicial y participan en las reuniones "Reliability / Service Contracts and IIoT Technology Integration". El comunicado oficial para todo el equipo Chesterton será alineado en una próxima etapa con el equipo de Marketing LATAM. En este primer momento, el objetivo es que podamos adaptarnos estratégicamente al portal, alinear procesos, resolver dudas y construir una base muy sólida antes del lanzamiento amplio.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nSEGURIDAD: ACCESO EN 3 ETAPAS\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nEl portal opera bajo un sistema de seguridad de 3 etapas, diseñado para garantizar la protección de los datos y asegurar que únicamente los usuarios autorizados tengan acceso a la información de contratos e indicadores sensibles:\n\n  Etapa 1 — Dominio oficial\n  Acceda al portal a través del enlace seguro:\n  https://contracts.reliabilitylatam.com/\n\n  Etapa 2 — Credenciales individuales\n  Utilice exclusivamente el usuario y la contraseña asignados a usted:\n\n  • Usuario / Login : Leonardo.Almarza@chesterton.com\n  • Contraseña      : Leonardo01023\n\n  Etapa 3 — Validación y configuración inicial\n  Siga las instrucciones del documento PDF adjunto a este correo para completar la validación inicial y configurar su acceso de forma segura.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nMATERIAL DE APOYO\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nPara facilitar este primer momento de uso, compartimos también un video explicativo:\nhttps://pub-f09a6efdf5784a36875db819190ede69.r2.dev/Instru.mp4\n\nEl portal cuenta con una interfaz intuitiva e instructiva, disponible en tres idiomas: portugués, español e inglés.\n\nPor favor, no comparta sus credenciales con otros usuarios. Este acceso es personal y forma parte del proceso inicial de adaptación y validación estratégica del portal.\n\nQuedo completamente a su disposición para cualquier duda durante el primer acceso o en el proceso de configuración.\n\nSaludos cordiales,`,
+  `Estimado/a Rene,\n\nEspero que se encuentre muy bien. Me complace informarle que el Portal de Contratos y Confiabilidad ya se encuentra activo y disponible como una herramienta estratégica de apoyo para el desarrollo de nuevos negocios, la integración de información y el fortalecimiento de las iniciativas de Reliability, Service Contracts e IIoT Technology Integration.\n\nEste acceso es individual y fue habilitado para un grupo selecto de usuarios que forman parte de la estrategia inicial y participan en las reuniones "Reliability / Service Contracts and IIoT Technology Integration". El comunicado oficial para todo el equipo Chesterton será alineado en una próxima etapa con el equipo de Marketing LATAM. En este primer momento, el objetivo es que podamos adaptarnos estratégicamente al portal, alinear procesos, resolver dudas y construir una base muy sólida antes del lanzamiento amplio.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nSEGURIDAD: ACCESO EN 3 ETAPAS\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nEl portal opera bajo un sistema de seguridad de 3 etapas, diseñado para garantizar la protección de los datos y asegurar que únicamente los usuarios autorizados tengan acceso a la información de contratos e indicadores sensibles:\n\n  Etapa 1 — Dominio oficial\n  Acceda al portal a través del enlace seguro:\n  https://contracts.reliabilitylatam.com/\n\n  Etapa 2 — Credenciales individuales\n  Utilice exclusivamente el usuario y la contraseña asignados a usted:\n\n  • Usuario / Login : Rene.RojasMunoz@chesterton.com\n  • Contraseña      : Rene01021\n\n  Etapa 3 — Validación y configuración inicial\n  Siga las instrucciones del documento PDF adjunto a este correo para completar la validación inicial y configurar su acceso de forma segura.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nMATERIAL DE APOYO\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nPara facilitar este primer momento de uso, compartimos también un video explicativo:\nhttps://pub-f09a6efdf5784a36875db819190ede69.r2.dev/Instru.mp4\n\nEl portal cuenta con una interfaz intuitiva e instructiva, disponible en tres idiomas: portugués, español e inglés.\n\nPor favor, no comparta sus credenciales con otros usuarios. Este acceso es personal y forma parte del proceso inicial de adaptación y validación estratégica del portal.\n\nQuedo completamente a su disposición para cualquier duda durante el primer acceso o en el proceso de configuración.\n\nSaludos cordiales,`,
+  `Estimado/a Carlos,\n\nEspero que se encuentre muy bien. Me complace informarle que el Portal de Contratos y Confiabilidad ya se encuentra activo y disponible como una herramienta estratégica de apoyo para el desarrollo de nuevos negocios, la integración de información y el fortalecimiento de las iniciativas de Reliability, Service Contracts e IIoT Technology Integration.\n\nEste acceso es individual y fue habilitado para un grupo selecto de usuarios que forman parte de la estrategia inicial y participan en las reuniones "Reliability / Service Contracts and IIoT Technology Integration". El comunicado oficial para todo el equipo Chesterton será alineado en una próxima etapa con el equipo de Marketing LATAM. En este primer momento, el objetivo es que podamos adaptarnos estratégicamente al portal, alinear procesos, resolver dudas y construir una base muy sólida antes del lanzamiento amplio.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nSEGURIDAD: ACCESO EN 3 ETAPAS\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nEl portal opera bajo un sistema de seguridad de 3 etapas, diseñado para garantizar la protección de los datos y asegurar que únicamente los usuarios autorizados tengan acceso a la información de contratos e indicadores sensibles:\n\n  Etapa 1 — Dominio oficial\n  Acceda al portal a través del enlace seguro:\n  https://contracts.reliabilitylatam.com/\n\n  Etapa 2 — Credenciales individuales\n  Utilice exclusivamente el usuario y la contraseña asignados a usted:\n\n  • Usuario / Login : Carlos.Montero@chesterton.com\n  • Contraseña      : CarlosM01022\n\n  Etapa 3 — Validación y configuración inicial\n  Siga las instrucciones del documento PDF adjunto a este correo para completar la validación inicial y configurar su acceso de forma segura.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nMATERIAL DE APOYO\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nPara facilitar este primer momento de uso, compartimos también un video explicativo:\nhttps://pub-f09a6efdf5784a36875db819190ede69.r2.dev/Instru.mp4\n\nEl portal cuenta con una interfaz intuitiva e instructiva, disponible en tres idiomas: portugués, español e inglés.\n\nPor favor, no comparta sus credenciales con otros usuarios. Este acceso es personal y forma parte del proceso inicial de adaptación y validación estratégica del portal.\n\nQuedo completamente a su disposición para cualquier duda durante el primer acceso o en el proceso de configuración.\n\nSaludos cordiales,`,
+  `Estimado/a Lucas,\n\nEspero que se encuentre muy bien. Me complace informarle que el Portal de Contratos y Confiabilidad ya se encuentra activo y disponible como una herramienta estratégica de apoyo para el desarrollo de nuevos negocios, la integración de información y el fortalecimiento de las iniciativas de Reliability, Service Contracts e IIoT Technology Integration.\n\nEste acceso es individual y fue habilitado para un grupo selecto de usuarios que forman parte de la estrategia inicial y participan en las reuniones "Reliability / Service Contracts and IIoT Technology Integration". El comunicado oficial para todo el equipo Chesterton será alineado en una próxima etapa con el equipo de Marketing LATAM. En este primer momento, el objetivo es que podamos adaptarnos estratégicamente al portal, alinear procesos, resolver dudas y construir una base muy sólida antes del lanzamiento amplio.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nSEGURIDAD: ACCESO EN 3 ETAPAS\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nEl portal opera bajo un sistema de seguridad de 3 etapas, diseñado para garantizar la protección de los datos y asegurar que únicamente los usuarios autorizados tengan acceso a la información de contratos e indicadores sensibles:\n\n  Etapa 1 — Dominio oficial\n  Acceda al portal a través del enlace seguro:\n  https://contracts.reliabilitylatam.com/\n\n  Etapa 2 — Credenciales individuales\n  Utilice exclusivamente el usuario y la contraseña asignados a usted:\n\n  • Usuario / Login : Lucas.Franca@chesterton.com\n  • Contraseña      : Lucas01029\n\n  Etapa 3 — Validación y configuración inicial\n  Siga las instrucciones del documento PDF adjunto a este correo para completar la validación inicial y configurar su acceso de forma segura.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nMATERIAL DE APOYO\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nPara facilitar este primer momento de uso, compartimos también un video explicativo:\nhttps://pub-f09a6efdf5784a36875db819190ede69.r2.dev/Instru.mp4\n\nEl portal cuenta con una interfaz intuitiva e instructiva, disponible en tres idiomas: portugués, español e inglés.\n\nPor favor, no comparta sus credenciales con otros usuarios. Este acceso es personal y forma parte del proceso inicial de adaptación y validación estratégica del portal.\n\nQuedo completamente a su disposición para cualquier duda durante el primer acceso o en el proceso de configuración.\n\nSaludos cordiales,`,
+  `Estimado/a Fabricio,\n\nEspero que se encuentre muy bien. Me complace informarle que el Portal de Contratos y Confiabilidad ya se encuentra activo y disponible como una herramienta estratégica de apoyo para el desarrollo de nuevos negocios, la integración de información y el fortalecimiento de las iniciativas de Reliability, Service Contracts e IIoT Technology Integration.\n\nEste acceso es individual y fue habilitado para un grupo selecto de usuarios que forman parte de la estrategia inicial y participan en las reuniones "Reliability / Service Contracts and IIoT Technology Integration". El comunicado oficial para todo el equipo Chesterton será alineado en una próxima etapa con el equipo de Marketing LATAM. En este primer momento, el objetivo es que podamos adaptarnos estratégicamente al portal, alinear procesos, resolver dudas y construir una base muy sólida antes del lanzamiento amplio.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nSEGURIDAD: ACCESO EN 3 ETAPAS\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nEl portal opera bajo un sistema de seguridad de 3 etapas, diseñado para garantizar la protección de los datos y asegurar que únicamente los usuarios autorizados tengan acceso a la información de contratos e indicadores sensibles:\n\n  Etapa 1 — Dominio oficial\n  Acceda al portal a través del enlace seguro:\n  https://contracts.reliabilitylatam.com/\n\n  Etapa 2 — Credenciales individuales\n  Utilice exclusivamente el usuario y la contraseña asignados a usted:\n\n  • Usuario / Login : Fabricio.Nardi@chesterton.com\n  • Contraseña      : Fabricio01027\n\n  Etapa 3 — Validación y configuración inicial\n  Siga las instrucciones del documento PDF adjunto a este correo para completar la validación inicial y configurar su acceso de forma segura.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nMATERIAL DE APOYO\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nPara facilitar este primer momento de uso, compartimos también un video explicativo:\nhttps://pub-f09a6efdf5784a36875db819190ede69.r2.dev/Instru.mp4\n\nEl portal cuenta con una interfaz intuitiva e instructiva, disponible en tres idiomas: portugués, español e inglés.\n\nPor favor, no comparta sus credenciales con otros usuarios. Este acceso es personal y forma parte del proceso inicial de adaptación y validación estratégica del portal.\n\nQuedo completamente a su disposición para cualquier duda durante el primer acceso o en el proceso de configuración.\n\nSaludos cordiales,`,
+  `Estimado/a Hugo,\n\nEspero que se encuentre muy bien. Me complace informarle que el Portal de Contratos y Confiabilidad ya se encuentra activo y disponible como una herramienta estratégica de apoyo para el desarrollo de nuevos negocios, la integración de información y el fortalecimiento de las iniciativas de Reliability, Service Contracts e IIoT Technology Integration.\n\nEste acceso es individual y fue habilitado para un grupo selecto de usuarios que forman parte de la estrategia inicial y participan en las reuniones "Reliability / Service Contracts and IIoT Technology Integration". El comunicado oficial para todo el equipo Chesterton será alineado en una próxima etapa con el equipo de Marketing LATAM. En este primer momento, el objetivo es que podamos adaptarnos estratégicamente al portal, alinear procesos, resolver dudas y construir una base muy sólida antes del lanzamiento amplio.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nSEGURIDAD: ACCESO EN 3 ETAPAS\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nEl portal opera bajo un sistema de seguridad de 3 etapas, diseñado para garantizar la protección de los datos y asegurar que únicamente los usuarios autorizados tengan acceso a la información de contratos e indicadores sensibles:\n\n  Etapa 1 — Dominio oficial\n  Acceda al portal a través del enlace seguro:\n  https://contracts.reliabilitylatam.com/\n\n  Etapa 2 — Credenciales individuales\n  Utilice exclusivamente el usuario y la contraseña asignados a usted:\n\n  • Usuario / Login : Hugo.Fuentes@chesterton.com\n  • Contraseña      : Hugo01026\n\n  Etapa 3 — Validación y configuración inicial\n  Siga las instrucciones del documento PDF adjunto a este correo para completar la validación inicial y configurar su acceso de forma segura.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nMATERIAL DE APOYO\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nPara facilitar este primer momento de uso, compartimos también un video explicativo:\nhttps://pub-f09a6efdf5784a36875db819190ede69.r2.dev/Instru.mp4\n\nEl portal cuenta con una interfaz intuitiva e instructiva, disponible en tres idiomas: portugués, español e inglés.\n\nPor favor, no comparta sus credenciales con otros usuarios. Este acceso es personal y forma parte del proceso inicial de adaptación y validación estratégica del portal.\n\nQuedo completamente a su disposición para cualquier duda durante el primer acceso o en el proceso de configuración.\n\nSaludos cordiales,`,
+  `Estimado/a Alvaro,\n\nEspero que se encuentre muy bien. Me complace informarle que el Portal de Contratos y Confiabilidad ya se encuentra activo y disponible como una herramienta estratégica de apoyo para el desarrollo de nuevos negocios, la integración de información y el fortalecimiento de las iniciativas de Reliability, Service Contracts e IIoT Technology Integration.\n\nEste acceso es individual y fue habilitado para un grupo selecto de usuarios que forman parte de la estrategia inicial y participan en las reuniones "Reliability / Service Contracts and IIoT Technology Integration". El comunicado oficial para todo el equipo Chesterton será alineado en una próxima etapa con el equipo de Marketing LATAM. En este primer momento, el objetivo es que podamos adaptarnos estratégicamente al portal, alinear procesos, resolver dudas y construir una base muy sólida antes del lanzamiento amplio.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nSEGURIDAD: ACCESO EN 3 ETAPAS\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nEl portal opera bajo un sistema de seguridad de 3 etapas, diseñado para garantizar la protección de los datos y asegurar que únicamente los usuarios autorizados tengan acceso a la información de contratos e indicadores sensibles:\n\n  Etapa 1 — Dominio oficial\n  Acceda al portal a través del enlace seguro:\n  https://contracts.reliabilitylatam.com/\n\n  Etapa 2 — Credenciales individuales\n  Utilice exclusivamente el usuario y la contraseña asignados a usted:\n\n  • Usuario / Login : Alvaro.Espinoza@chesterton.com\n  • Contraseña      : Alvaro01027\n\n  Etapa 3 — Validación y configuración inicial\n  Siga las instrucciones del documento PDF adjunto a este correo para completar la validación inicial y configurar su acceso de forma segura.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nMATERIAL DE APOYO\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nPara facilitar este primer momento de uso, compartimos también un video explicativo:\nhttps://pub-f09a6efdf5784a36875db819190ede69.r2.dev/Instru.mp4\n\nEl portal cuenta con una interfaz intuitiva e instructiva, disponible en tres idiomas: portugués, español e inglés.\n\nPor favor, no comparta sus credenciales con otros usuarios. Este acceso es personal y forma parte del proceso inicial de adaptación y validación estratégica del portal.\n\nQuedo completamente a su disposición para cualquier duda durante el primer acceso o en el proceso de configuración.\n\nSaludos cordiales,`,
+  `Estimado/a Eduardo,\n\nEspero que se encuentre muy bien. Me complace informarle que el Portal de Contratos y Confiabilidad ya se encuentra activo y disponible como una herramienta estratégica de apoyo para el desarrollo de nuevos negocios, la integración de información y el fortalecimiento de las iniciativas de Reliability, Service Contracts e IIoT Technology Integration.\n\nEste acceso es individual y fue habilitado para un grupo selecto de usuarios que forman parte de la estrategia inicial y participan en las reuniones "Reliability / Service Contracts and IIoT Technology Integration". El comunicado oficial para todo el equipo Chesterton será alineado en una próxima etapa con el equipo de Marketing LATAM. En este primer momento, el objetivo es que podamos adaptarnos estratégicamente al portal, alinear procesos, resolver dudas y construir una base muy sólida antes del lanzamiento amplio.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nSEGURIDAD: ACCESO EN 3 ETAPAS\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nEl portal opera bajo un sistema de seguridad de 3 etapas, diseñado para garantizar la protección de los datos y asegurar que únicamente los usuarios autorizados tengan acceso a la información de contratos e indicadores sensibles:\n\n  Etapa 1 — Dominio oficial\n  Acceda al portal a través del enlace seguro:\n  https://contracts.reliabilitylatam.com/\n\n  Etapa 2 — Credenciales individuales\n  Utilice exclusivamente el usuario y la contraseña asignados a usted:\n\n  • Usuario / Login : Eduardo.Baptista@chesterton.com\n  • Contraseña      : Eduardo01025\n\n  Etapa 3 — Validación y configuración inicial\n  Siga las instrucciones del documento PDF adjunto a este correo para completar la validación inicial y configurar su acceso de forma segura.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nMATERIAL DE APOYO\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nPara facilitar este primer momento de uso, compartimos también un video explicativo:\nhttps://pub-f09a6efdf5784a36875db819190ede69.r2.dev/Instru.mp4\n\nEl portal cuenta con una interfaz intuitiva e instructiva, disponible en tres idiomas: portugués, español e inglés.\n\nPor favor, no comparta sus credenciales con otros usuarios. Este acceso es personal y forma parte del proceso inicial de adaptación y validación estratégica del portal.\n\nQuedo completamente a su disposición para cualquier duda durante el primer acceso o en el proceso de configuración.\n\nSaludos cordiales,`,
+  `Estimado/a Eder,\n\nEspero que se encuentre muy bien. Me complace informarle que el Portal de Contratos y Confiabilidad ya se encuentra activo y disponible como una herramienta estratégica de apoyo para el desarrollo de nuevos negocios, la integración de información y el fortalecimiento de las iniciativas de Reliability, Service Contracts e IIoT Technology Integration.\n\nEste acceso es individual y fue habilitado para un grupo selecto de usuarios que forman parte de la estrategia inicial y participan en las reuniones "Reliability / Service Contracts and IIoT Technology Integration". El comunicado oficial para todo el equipo Chesterton será alineado en una próxima etapa con el equipo de Marketing LATAM. En este primer momento, el objetivo es que podamos adaptarnos estratégicamente al portal, alinear procesos, resolver dudas y construir una base muy sólida antes del lanzamiento amplio.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nSEGURIDAD: ACCESO EN 3 ETAPAS\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nEl portal opera bajo un sistema de seguridad de 3 etapas, diseñado para garantizar la protección de los datos y asegurar que únicamente los usuarios autorizados tengan acceso a la información de contratos e indicadores sensibles:\n\n  Etapa 1 — Dominio oficial\n  Acceda al portal a través del enlace seguro:\n  https://contracts.reliabilitylatam.com/\n\n  Etapa 2 — Credenciales individuales\n  Utilice exclusivamente el usuario y la contraseña asignados a usted:\n\n  • Usuario / Login : Eder.Bianchetti@chesterton.com\n  • Contraseña      : Eder01024\n\n  Etapa 3 — Validación y configuración inicial\n  Siga las instrucciones del documento PDF adjunto a este correo para completar la validación inicial y configurar su acceso de forma segura.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nMATERIAL DE APOYO\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nPara facilitar este primer momento de uso, compartimos también un video explicativo:\nhttps://pub-f09a6efdf5784a36875db819190ede69.r2.dev/Instru.mp4\n\nEl portal cuenta con una interfaz intuitiva e instructiva, disponible en tres idiomas: portugués, español e inglés.\n\nPor favor, no comparta sus credenciales con otros usuarios. Este acceso es personal y forma parte del proceso inicial de adaptación y validación estratégica del portal.\n\nQuedo completamente a su disposición para cualquier duda durante el primer acceso o en el proceso de configuración.\n\nSaludos cordiales,`,
+  `Estimado/a Carlos,\n\nEspero que se encuentre muy bien. Me complace informarle que el Portal de Contratos y Confiabilidad ya se encuentra activo y disponible como una herramienta estratégica de apoyo para el desarrollo de nuevos negocios, la integración de información y el fortalecimiento de las iniciativas de Reliability, Service Contracts e IIoT Technology Integration.\n\nEste acceso es individual y fue habilitado para un grupo selecto de usuarios que forman parte de la estrategia inicial y participan en las reuniones "Reliability / Service Contracts and IIoT Technology Integration". El comunicado oficial para todo el equipo Chesterton será alineado en una próxima etapa con el equipo de Marketing LATAM. En este primer momento, el objetivo es que podamos adaptarnos estratégicamente al portal, alinear procesos, resolver dudas y construir una base muy sólida antes del lanzamiento amplio.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nSEGURIDAD: ACCESO EN 3 ETAPAS\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nEl portal opera bajo un sistema de seguridad de 3 etapas, diseñado para garantizar la protección de los datos y asegurar que únicamente los usuarios autorizados tengan acceso a la información de contratos e indicadores sensibles:\n\n  Etapa 1 — Dominio oficial\n  Acceda al portal a través del enlace seguro:\n  https://contracts.reliabilitylatam.com/\n\n  Etapa 2 — Credenciales individuales\n  Utilice exclusivamente el usuario y la contraseña asignados a usted:\n\n  • Usuario / Login : Carlos.Castro@chesterton.com\n  • Contraseña      : CarlosC01026\n\n  Etapa 3 — Validación y configuración inicial\n  Siga las instrucciones del documento PDF adjunto a este correo para completar la validación inicial y configurar su acceso de forma segura.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nMATERIAL DE APOYO\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nPara facilitar este primer momento de uso, compartimos también un video explicativo:\nhttps://pub-f09a6efdf5784a36875db819190ede69.r2.dev/Instru.mp4\n\nEl portal cuenta con una interfaz intuitiva e instructiva, disponible en tres idiomas: portugués, español e inglés.\n\nPor favor, no comparta sus credenciales con otros usuarios. Este acceso es personal y forma parte del proceso inicial de adaptación y validación estratégica del portal.\n\nQuedo completamente a su disposición para cualquier duda durante el primer acceso o en el proceso de configuración.\n\nSaludos cordiales,`,
+  `Estimado/a Elizabeth,\n\nEspero que se encuentre muy bien. Me complace informarle que el Portal de Contratos y Confiabilidad ya se encuentra activo y disponible como una herramienta estratégica de apoyo para el desarrollo de nuevos negocios, la integración de información y el fortalecimiento de las iniciativas de Reliability, Service Contracts e IIoT Technology Integration.\n\nEste acceso es individual y fue habilitado para un grupo selecto de usuarios que forman parte de la estrategia inicial y participan en las reuniones "Reliability / Service Contracts and IIoT Technology Integration". El comunicado oficial para todo el equipo Chesterton será alineado en una próxima etapa con el equipo de Marketing LATAM. En este primer momento, el objetivo es que podamos adaptarnos estratégicamente al portal, alinear procesos, resolver dudas y construir una base muy sólida antes del lanzamiento amplio.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nSEGURIDAD: ACCESO EN 3 ETAPAS\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nEl portal opera bajo un sistema de seguridad de 3 etapas, diseñado para garantizar la protección de los datos y asegurar que únicamente los usuarios autorizados tengan acceso a la información de contratos e indicadores sensibles:\n\n  Etapa 1 — Dominio oficial\n  Acceda al portal a través del enlace seguro:\n  https://contracts.reliabilitylatam.com/\n\n  Etapa 2 — Credenciales individuales\n  Utilice exclusivamente el usuario y la contraseña asignados a usted:\n\n  • Usuario / Login : Elizabeth.Gonzalez@chesterton.com\n  • Contraseña      : Elizabeth01024\n\n  Etapa 3 — Validación y configuración inicial\n  Siga las instrucciones del documento PDF adjunto a este correo para completar la validación inicial y configurar su acceso de forma segura.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nMATERIAL DE APOYO\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nPara facilitar este primer momento de uso, compartimos también un video explicativo:\nhttps://pub-f09a6efdf5784a36875db819190ede69.r2.dev/Instru.mp4\n\nEl portal cuenta con una interfaz intuitiva e instructiva, disponible en tres idiomas: portugués, español e inglés.\n\nPor favor, no comparta sus credenciales con otros usuarios. Este acceso es personal y forma parte del proceso inicial de adaptación y validación estratégica del portal.\n\nQuedo completamente a su disposición para cualquier duda durante el primer acceso o en el proceso de configuración.\n\nSaludos cordiales,`,
+  `Estimado/a Fidel,\n\nEspero que se encuentre muy bien. Me complace informarle que el Portal de Contratos y Confiabilidad ya se encuentra activo y disponible como una herramienta estratégica de apoyo para el desarrollo de nuevos negocios, la integración de información y el fortalecimiento de las iniciativas de Reliability, Service Contracts e IIoT Technology Integration.\n\nEste acceso es individual y fue habilitado para un grupo selecto de usuarios que forman parte de la estrategia inicial y participan en las reuniones "Reliability / Service Contracts and IIoT Technology Integration". El comunicado oficial para todo el equipo Chesterton será alineado en una próxima etapa con el equipo de Marketing LATAM. En este primer momento, el objetivo es que podamos adaptarnos estratégicamente al portal, alinear procesos, resolver dudas y construir una base muy sólida antes del lanzamiento amplio.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nSEGURIDAD: ACCESO EN 3 ETAPAS\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nEl portal opera bajo un sistema de seguridad de 3 etapas, diseñado para garantizar la protección de los datos y asegurar que únicamente los usuarios autorizados tengan acceso a la información de contratos e indicadores sensibles:\n\n  Etapa 1 — Dominio oficial\n  Acceda al portal a través del enlace seguro:\n  https://contracts.reliabilitylatam.com/\n\n  Etapa 2 — Credenciales individuales\n  Utilice exclusivamente el usuario y la contraseña asignados a usted:\n\n  • Usuario / Login : Fidel.Garcia@chesterton.com\n  • Contraseña      : Fidel01023\n\n  Etapa 3 — Validación y configuración inicial\n  Siga las instrucciones del documento PDF adjunto a este correo para completar la validación inicial y configurar su acceso de forma segura.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nMATERIAL DE APOYO\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nPara facilitar este primer momento de uso, compartimos también un video explicativo:\nhttps://pub-f09a6efdf5784a36875db819190ede69.r2.dev/Instru.mp4\n\nEl portal cuenta con una interfaz intuitiva e instructiva, disponible en tres idiomas: portugués, español e inglés.\n\nPor favor, no comparta sus credenciales con otros usuarios. Este acceso es personal y forma parte del proceso inicial de adaptación y validación estratégica del portal.\n\nQuedo completamente a su disposición para cualquier duda durante el primer acceso o en el proceso de configuración.\n\nSaludos cordiales,`,
+  `Estimado/a Carlos,\n\nEspero que se encuentre muy bien. Me complace informarle que el Portal de Contratos y Confiabilidad ya se encuentra activo y disponible como una herramienta estratégica de apoyo para el desarrollo de nuevos negocios, la integración de información y el fortalecimiento de las iniciativas de Reliability, Service Contracts e IIoT Technology Integration.\n\nEste acceso es individual y fue habilitado para un grupo selecto de usuarios que forman parte de la estrategia inicial y participan en las reuniones "Reliability / Service Contracts and IIoT Technology Integration". El comunicado oficial para todo el equipo Chesterton será alineado en una próxima etapa con el equipo de Marketing LATAM. En este primer momento, el objetivo es que podamos adaptarnos estratégicamente al portal, alinear procesos, resolver dudas y construir una base muy sólida antes del lanzamiento amplio.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nSEGURIDAD: ACCESO EN 3 ETAPAS\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nEl portal opera bajo un sistema de seguridad de 3 etapas, diseñado para garantizar la protección de los datos y asegurar que únicamente los usuarios autorizados tengan acceso a la información de contratos e indicadores sensibles:\n\n  Etapa 1 — Dominio oficial\n  Acceda al portal a través del enlace seguro:\n  https://contracts.reliabilitylatam.com/\n\n  Etapa 2 — Credenciales individuales\n  Utilice exclusivamente el usuario y la contraseña asignados a usted:\n\n  • Usuario / Login : Carlos.CastroOrtega@chesterton.com\n  • Contraseña      : CalosOr01021\n\n  Etapa 3 — Validación y configuración inicial\n  Siga las instrucciones del documento PDF adjunto a este correo para completar la validación inicial y configurar su acceso de forma segura.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nMATERIAL DE APOYO\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nPara facilitar este primer momento de uso, compartimos también un video explicativo:\nhttps://pub-f09a6efdf5784a36875db819190ede69.r2.dev/Instru.mp4\n\nEl portal cuenta con una interfaz intuitiva e instructiva, disponible en tres idiomas: portugués, español e inglés.\n\nPor favor, no comparta sus credenciales con otros usuarios. Este acceso es personal y forma parte del proceso inicial de adaptación y validación estratégica del portal.\n\nQuedo completamente a su disposición para cualquier duda durante el primer acceso o en el proceso de configuración.\n\nSaludos cordiales,`,
+  `Estimado/a Mauricio,\n\nEspero que se encuentre muy bien. Me complace informarle que el Portal de Contratos y Confiabilidad ya se encuentra activo y disponible como una herramienta estratégica de apoyo para el desarrollo de nuevos negocios, la integración de información y el fortalecimiento de las iniciativas de Reliability, Service Contracts e IIoT Technology Integration.\n\nEste acceso es individual y fue habilitado para un grupo selecto de usuarios que forman parte de la estrategia inicial y participan en las reuniones "Reliability / Service Contracts and IIoT Technology Integration". El comunicado oficial para todo el equipo Chesterton será alineado en una próxima etapa con el equipo de Marketing LATAM. En este primer momento, el objetivo es que podamos adaptarnos estratégicamente al portal, alinear procesos, resolver dudas y construir una base muy sólida antes del lanzamiento amplio.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nSEGURIDAD: ACCESO EN 3 ETAPAS\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nEl portal opera bajo un sistema de seguridad de 3 etapas, diseñado para garantizar la protección de los datos y asegurar que únicamente los usuarios autorizados tengan acceso a la información de contratos e indicadores sensibles:\n\n  Etapa 1 — Dominio oficial\n  Acceda al portal a través del enlace seguro:\n  https://contracts.reliabilitylatam.com/\n\n  Etapa 2 — Credenciales individuales\n  Utilice exclusivamente el usuario y la contraseña asignados a usted:\n\n  • Usuario / Login : Mauricio.Torres@chesterton.com\n  • Contraseña      : Mauricioto01022\n\n  Etapa 3 — Validación y configuración inicial\n  Siga las instrucciones del documento PDF adjunto a este correo para completar la validación inicial y configurar su acceso de forma segura.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nMATERIAL DE APOYO\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nPara facilitar este primer momento de uso, compartimos también un video explicativo:\nhttps://pub-f09a6efdf5784a36875db819190ede69.r2.dev/Instru.mp4\n\nEl portal cuenta con una interfaz intuitiva e instructiva, disponible en tres idiomas: portugués, español e inglés.\n\nPor favor, no comparta sus credenciales con otros usuarios. Este acceso es personal y forma parte del proceso inicial de adaptación y validación estratégica del portal.\n\nQuedo completamente a su disposición para cualquier duda durante el primer acceso o en el proceso de configuración.\n\nSaludos cordiales,`,
+  `Estimado/a Victor,\n\nEspero que se encuentre muy bien. Me complace informarle que el Portal de Contratos y Confiabilidad ya se encuentra activo y disponible como una herramienta estratégica de apoyo para el desarrollo de nuevos negocios, la integración de información y el fortalecimiento de las iniciativas de Reliability, Service Contracts e IIoT Technology Integration.\n\nEste acceso es individual y fue habilitado para un grupo selecto de usuarios que forman parte de la estrategia inicial y participan en las reuniones "Reliability / Service Contracts and IIoT Technology Integration". El comunicado oficial para todo el equipo Chesterton será alineado en una próxima etapa con el equipo de Marketing LATAM. En este primer momento, el objetivo es que podamos adaptarnos estratégicamente al portal, alinear procesos, resolver dudas y construir una base muy sólida antes del lanzamiento amplio.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nSEGURIDAD: ACCESO EN 3 ETAPAS\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nEl portal opera bajo un sistema de seguridad de 3 etapas, diseñado para garantizar la protección de los datos y asegurar que únicamente los usuarios autorizados tengan acceso a la información de contratos e indicadores sensibles:\n\n  Etapa 1 — Dominio oficial\n  Acceda al portal a través del enlace seguro:\n  https://contracts.reliabilitylatam.com/\n\n  Etapa 2 — Credenciales individuales\n  Utilice exclusivamente el usuario y la contraseña asignados a usted:\n\n  • Usuario / Login : Victor.Zuniga@chesterton.com\n  • Contraseña      : Vitor01023\n\n  Etapa 3 — Validación y configuración inicial\n  Siga las instrucciones del documento PDF adjunto a este correo para completar la validación inicial y configurar su acceso de forma segura.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nMATERIAL DE APOYO\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nPara facilitar este primer momento de uso, compartimos también un video explicativo:\nhttps://pub-f09a6efdf5784a36875db819190ede69.r2.dev/Instru.mp4\n\nEl portal cuenta con una interfaz intuitiva e instructiva, disponible en tres idiomas: portugués, español e inglés.\n\nPor favor, no comparta sus credenciales con otros usuarios. Este acceso es personal y forma parte del proceso inicial de adaptación y validación estratégica del portal.\n\nQuedo completamente a su disposición para cualquier duda durante el primer acceso o en el proceso de configuración.\n\nSaludos cordiales,`,
+  `Estimado/a Jose,\n\nEspero que se encuentre muy bien. Me complace informarle que el Portal de Contratos y Confiabilidad ya se encuentra activo y disponible como una herramienta estratégica de apoyo para el desarrollo de nuevos negocios, la integración de información y el fortalecimiento de las iniciativas de Reliability, Service Contracts e IIoT Technology Integration.\n\nEste acceso es individual y fue habilitado para un grupo selecto de usuarios que forman parte de la estrategia inicial y participan en las reuniones "Reliability / Service Contracts and IIoT Technology Integration". El comunicado oficial para todo el equipo Chesterton será alineado en una próxima etapa con el equipo de Marketing LATAM. En este primer momento, el objetivo es que podamos adaptarnos estratégicamente al portal, alinear procesos, resolver dudas y construir una base muy sólida antes del lanzamiento amplio.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nSEGURIDAD: ACCESO EN 3 ETAPAS\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nEl portal opera bajo un sistema de seguridad de 3 etapas, diseñado para garantizar la protección de los datos y asegurar que únicamente los usuarios autorizados tengan acceso a la información de contratos e indicadores sensibles:\n\n  Etapa 1 — Dominio oficial\n  Acceda al portal a través del enlace seguro:\n  https://contracts.reliabilitylatam.com/\n\n  Etapa 2 — Credenciales individuales\n  Utilice exclusivamente el usuario y la contraseña asignados a usted:\n\n  • Usuario / Login : JoseAlexi.Diaz@chesterton.com\n  • Contraseña      : JoseAL01023\n\n  Etapa 3 — Validación y configuración inicial\n  Siga las instrucciones del documento PDF adjunto a este correo para completar la validación inicial y configurar su acceso de forma segura.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nMATERIAL DE APOYO\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nPara facilitar este primer momento de uso, compartimos también un video explicativo:\nhttps://pub-f09a6efdf5784a36875db819190ede69.r2.dev/Instru.mp4\n\nEl portal cuenta con una interfaz intuitiva e instructiva, disponible en tres idiomas: portugués, español e inglés.\n\nPor favor, no comparta sus credenciales con otros usuarios. Este acceso es personal y forma parte del proceso inicial de adaptación y validación estratégica del portal.\n\nQuedo completamente a su disposición para cualquier duda durante el primer acceso o en el proceso de configuración.\n\nSaludos cordiales,`,
+  `Estimado/a Zyanya,\n\nEspero que se encuentre muy bien. Me complace informarle que el Portal de Contratos y Confiabilidad ya se encuentra activo y disponible como una herramienta estratégica de apoyo para el desarrollo de nuevos negocios, la integración de información y el fortalecimiento de las iniciativas de Reliability, Service Contracts e IIoT Technology Integration.\n\nEste acceso es individual y fue habilitado para un grupo selecto de usuarios que forman parte de la estrategia inicial y participan en las reuniones "Reliability / Service Contracts and IIoT Technology Integration". El comunicado oficial para todo el equipo Chesterton será alineado en una próxima etapa con el equipo de Marketing LATAM. En este primer momento, el objetivo es que podamos adaptarnos estratégicamente al portal, alinear procesos, resolver dudas y construir una base muy sólida antes del lanzamiento amplio.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nSEGURIDAD: ACCESO EN 3 ETAPAS\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nEl portal opera bajo un sistema de seguridad de 3 etapas, diseñado para garantizar la protección de los datos y asegurar que únicamente los usuarios autorizados tengan acceso a la información de contratos e indicadores sensibles:\n\n  Etapa 1 — Dominio oficial\n  Acceda al portal a través del enlace seguro:\n  https://contracts.reliabilitylatam.com/\n\n  Etapa 2 — Credenciales individuales\n  Utilice exclusivamente el usuario y la contraseña asignados a usted:\n\n  • Usuario / Login : Zyanya.Zamarripa@chesterton.com\n  • Contraseña      : Zyanya01023\n\n  Etapa 3 — Validación y configuración inicial\n  Siga las instrucciones del documento PDF adjunto a este correo para completar la validación inicial y configurar su acceso de forma segura.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nMATERIAL DE APOYO\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nPara facilitar este primer momento de uso, compartimos también un video explicativo:\nhttps://pub-f09a6efdf5784a36875db819190ede69.r2.dev/Instru.mp4\n\nEl portal cuenta con una interfaz intuitiva e instructiva, disponible en tres idiomas: portugués, español e inglés.\n\nPor favor, no comparta sus credenciales con otros usuarios. Este acceso es personal y forma parte del proceso inicial de adaptación y validación estratégica del portal.\n\nQuedo completamente a su disposición para cualquier duda durante el primer acceso o en el proceso de configuración.\n\nSaludos cordiales,`,
+  `Estimado/a Billy,\n\nEspero que se encuentre muy bien. Me complace informarle que el Portal de Contratos y Confiabilidad ya se encuentra activo y disponible como una herramienta estratégica de apoyo para el desarrollo de nuevos negocios, la integración de información y el fortalecimiento de las iniciativas de Reliability, Service Contracts e IIoT Technology Integration.\n\nEste acceso es individual y fue habilitado para un grupo selecto de usuarios que forman parte de la estrategia inicial y participan en las reuniones "Reliability / Service Contracts and IIoT Technology Integration". El comunicado oficial para todo el equipo Chesterton será alineado en una próxima etapa con el equipo de Marketing LATAM. En este primer momento, el objetivo es que podamos adaptarnos estratégicamente al portal, alinear procesos, resolver dudas y construir una base muy sólida antes del lanzamiento amplio.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nSEGURIDAD: ACCESO EN 3 ETAPAS\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nEl portal opera bajo un sistema de seguridad de 3 etapas, diseñado para garantizar la protección de los datos y asegurar que únicamente los usuarios autorizados tengan acceso a la información de contratos e indicadores sensibles:\n\n  Etapa 1 — Dominio oficial\n  Acceda al portal a través del enlace seguro:\n  https://contracts.reliabilitylatam.com/\n\n  Etapa 2 — Credenciales individuales\n  Utilice exclusivamente el usuario y la contraseña asignados a usted:\n\n  • Usuario / Login : Billy.PeraltaGonzalez@chesterton.com\n  • Contraseña      : Billy010230\n\n  Etapa 3 — Validación y configuración inicial\n  Siga las instrucciones del documento PDF adjunto a este correo para completar la validación inicial y configurar su acceso de forma segura.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nMATERIAL DE APOYO\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nPara facilitar este primer momento de uso, compartimos también un video explicativo:\nhttps://pub-f09a6efdf5784a36875db819190ede69.r2.dev/Instru.mp4\n\nEl portal cuenta con una interfaz intuitiva e instructiva, disponible en tres idiomas: portugués, español e inglés.\n\nPor favor, no comparta sus credenciales con otros usuarios. Este acceso es personal y forma parte del proceso inicial de adaptación y validación estratégica del portal.\n\nQuedo completamente a su disposición para cualquier duda durante el primer acceso o en el proceso de configuración.\n\nSaludos cordiales,`,
+  `Estimado/a Eric,\n\nEspero que se encuentre muy bien. Me complace informarle que el Portal de Contratos y Confiabilidad ya se encuentra activo y disponible como una herramienta estratégica de apoyo para el desarrollo de nuevos negocios, la integración de información y el fortalecimiento de las iniciativas de Reliability, Service Contracts e IIoT Technology Integration.\n\nEste acceso es individual y fue habilitado para un grupo selecto de usuarios que forman parte de la estrategia inicial y participan en las reuniones "Reliability / Service Contracts and IIoT Technology Integration". El comunicado oficial para todo el equipo Chesterton será alineado en una próxima etapa con el equipo de Marketing LATAM. En este primer momento, el objetivo es que podamos adaptarnos estratégicamente al portal, alinear procesos, resolver dudas y construir una base muy sólida antes del lanzamiento amplio.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nSEGURIDAD: ACCESO EN 3 ETAPAS\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nEl portal opera bajo un sistema de seguridad de 3 etapas, diseñado para garantizar la protección de los datos y asegurar que únicamente los usuarios autorizados tengan acceso a la información de contratos e indicadores sensibles:\n\n  Etapa 1 — Dominio oficial\n  Acceda al portal a través del enlace seguro:\n  https://contracts.reliabilitylatam.com/\n\n  Etapa 2 — Credenciales individuales\n  Utilice exclusivamente el usuario y la contraseña asignados a usted:\n\n  • Usuario / Login : Eric.Larios@chesterton.com\n  • Contraseña      : Eric010240\n\n  Etapa 3 — Validación y configuración inicial\n  Siga las instrucciones del documento PDF adjunto a este correo para completar la validación inicial y configurar su acceso de forma segura.\n\n━━━━━━━━━━━━━━━━━━━━━━━━\nMATERIAL DE APOYO\n━━━━━━━━━━━━━━━━━━━━━━━━\n\nPara facilitar este primer momento de uso, compartimos también un video explicativo:\nhttps://pub-f09a6efdf5784a36875db819190ede69.r2.dev/Instru.mp4\n\nEl portal cuenta con una interfaz intuitiva e instructiva, disponible en tres idiomas: portugués, español e inglés.\n\nPor favor, no comparta sus credenciales con otros usuarios. Este acceso es personal y forma parte del proceso inicial de adaptación y validación estratégica del portal.\n\nQuedo completamente a su disposición para cualquier duda durante el primer acceso o en el proceso de configuración.\n\nSaludos cordiales,`,
+];
+
+let doneSet = new Set();
+
+function buildOutlookURL(emailAddr, body) {
+  const subj = encodeURIComponent(SUBJECT);
+  const bodyEnc = encodeURIComponent(body);
+  const toEnc = encodeURIComponent(emailAddr);
+  return `https://outlook.office.com/mail/deeplink/compose?to=${toEnc}&subject=${subj}&body=${bodyEnc}`;
+}
+
+function openEmail(idx) {
+  const d = emails[idx];
+  const url = buildOutlookURL(d.e, bodies[idx]);
+  window.open(url, '_blank');
+  markDone(idx);
+}
+
+function markDone(idx) {
+  doneSet.add(idx);
+  const btn = document.getElementById(`btn-${idx}`);
+  const badge = document.getElementById(`badge-${idx}`);
+  if (btn) { btn.textContent = '✓ Aberto'; btn.classList.add('done'); }
+  if (badge) { badge.textContent = 'ABERTO'; badge.className = 'badge badge-done'; }
+  updateCounters();
+  showNotif(emails[idx].n);
+}
+
+function updateCounters() {
+  const done = doneSet.size;
+  const pending = emails.length - done;
+  document.getElementById('cnt-done').textContent = done;
+  document.getElementById('cnt-pending').textContent = pending;
+  document.getElementById('prog-label').textContent = `${done} / ${emails.length} abertos`;
+  document.getElementById('prog-bar').style.width = `${(done/emails.length)*100}%`;
+}
+
+let notifTimer;
+function showNotif(name) {
+  const el = document.getElementById('notif');
+  document.getElementById('notif-text').textContent = `✅ E-mail para ${name} aberto!`;
+  el.classList.add('show');
+  clearTimeout(notifTimer);
+  notifTimer = setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+async function openAll() {
+  for (let i = 0; i < emails.length; i++) {
+    if (!doneSet.has(i)) {
+      openEmail(i);
+      await new Promise(r => setTimeout(r, 600));
+    }
+  }
+}
+
+function resetAll() {
+  doneSet.clear();
+  document.querySelectorAll('.btn-open').forEach(b => {
+    b.textContent = '▶ Abrir';
+    b.classList.remove('done');
+  });
+  document.querySelectorAll('.badge').forEach(b => {
+    b.textContent = 'PENDENTE';
+    b.className = 'badge badge-pending';
+  });
+  updateCounters();
+}
+
+// Build table
+const tbody = document.getElementById('tbody');
+emails.forEach((d, i) => {
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td class="td-num">${String(i+1).padStart(2,'0')}</td>
+    <td class="td-name">${d.n}</td>
+    <td class="td-email">${d.e}</td>
+    <td class="td-status"><span class="badge badge-pending" id="badge-${i}">PENDENTE</span></td>
+    <td class="td-action"><button class="btn-open" id="btn-${i}" onclick="openEmail(${i})">▶ Abrir</button></td>
+  `;
+  tbody.appendChild(tr);
+});
+</script>
+</body>
+</html>
